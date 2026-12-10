@@ -141,13 +141,17 @@ export const studioTools: McpTool<any>[] = [
         .optional()
         .describe('What the report should be, used when report_format is "Create Your Own"'),
       language: z.string().optional().describe(PARAM.language),
+      interactive: z
+        .boolean()
+        .optional()
+        .describe('Formato Interactivo (con contenido Studio insertado) en vez de Documento de texto plano'),
       confirm: z.boolean().describe(PARAM.confirmStudio),
     },
     output: STUDIO_OUT,
-    execute: async (client, { notebook_id, source_ids, report_format, custom_prompt, language, confirm }) => {
+    execute: async (client, { notebook_id, source_ids, report_format, custom_prompt, language, interactive, confirm }) => {
       if (!confirm) return pendingConfirmation("Set confirm=true to generate report.");
       const ids = await resolveSourceIds(client, notebook_id, source_ids);
-      const artifactId = await client.createReport(notebook_id, ids, { report_format, custom_prompt, language });
+      const artifactId = await client.createReport(notebook_id, ids, { report_format, custom_prompt, language, interactive });
       return { artifact_id: artifactId, message: "Report generation started. Use studio_status to check progress." };
     },
   },

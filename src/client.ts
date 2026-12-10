@@ -1020,6 +1020,7 @@ export class NotebookLMClient {
       report_format?: string;
       custom_prompt?: string;
       language?: string;
+      interactive?: boolean;
     } = {},
   ): Promise<string> {
     const formatName = options.report_format || "Briefing Doc";
@@ -1035,6 +1036,12 @@ export class NotebookLMClient {
     const sourcesNested = this.formatSourcesNested(sourceIds);
     const sourcesSimple = this.formatSourcesSimple(sourceIds);
 
+    // Web UI "Crear informe" offers Formato Interactivo vs Documento. The RPC
+    // carries it in the last slot of the inner options array (verified by
+    // capturing the web app's batchexecute: interactive sends true here,
+    // document sends false/null). Default stays document (false) so existing
+    // callers keep plain-text behaviour; pass interactive:true for the
+    // Studio-embedded interactive report.
     const reportOptions = [
       null,
       [
@@ -1045,7 +1052,7 @@ export class NotebookLMClient {
         options.language || null,
         prompt,
         null,
-        true,
+        options.interactive ? true : false,
       ],
     ];
 
