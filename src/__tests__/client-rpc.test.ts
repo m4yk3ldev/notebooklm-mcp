@@ -867,6 +867,18 @@ describe("studio create RPCs", () => {
     expect(call.body).toContain("my-prompt");
   });
 
+  it("createReport sends interactive=true only when requested", async () => {
+    const captured = mockBatchexecute({ [RPC_IDS.CREATE_STUDIO]: [["art", "T", 1]] });
+    await new NotebookLMClient(tokens).createReport("n1", ["s1"], {
+      report_format: "Create Your Own",
+      custom_prompt: "my-prompt",
+      interactive: true,
+    });
+    const call = captured.find((c) => c.rpcId === RPC_IDS.CREATE_STUDIO)!;
+    expect(call.body).toContain("my-prompt");
+    expect(call.body).toContain("true");
+  });
+
   it("createReport rejects an unknown format instead of spending quota on a Briefing Doc", async () => {
     const captured = mockBatchexecute({ [RPC_IDS.CREATE_STUDIO]: [["art", "T", 1]] });
     await expect(
